@@ -1,1 +1,31 @@
-/* You can add global styles to this file, and also import other style files */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Caslon+Display&display=swap');
+
+:root {
+  --leblanc-black: #0a0909;
+  --leblanc-red: #d80b18;
+  --leblanc-red-dark: #8d0710;
+  --leblanc-white: #f7f4ed;
+  --leblanc-gray: #b8b3ad;
+  --wine: #0a0909;
+  --wine-dark: #050505;
+  --cream: #f7f4ed;
+  --paper: #f7f4ed;
+  --gold: #d80b18;
+  --coral: #d80b18;
+  --ink: #171313;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+
+button, input { font: inherit; }
