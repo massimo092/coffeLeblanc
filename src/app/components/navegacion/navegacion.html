@@ -8,6 +8,11 @@
     </ng-template>
     <ng-template #end>
       <div class="d-flex align-items-center gap-2">
+        @if (auth.sesionActual()?.rol === 'ADMIN') {
+          <a pButton rounded severity="danger" class="admin-shortcut" routerLink="/administracion" aria-label="Abrir panel de administración">
+            <i class="bi bi-speedometer2 me-2"></i><span>Administración</span>
+          </a>
+        }
         <a pButton text class="text-white position-relative cart-link" routerLink="/carrito" aria-label="Abrir carrito">
           <i class="bi bi-bag"></i>
           @if (carrito.cantidad() > 0) {

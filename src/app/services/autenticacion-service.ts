@@ -10,6 +10,7 @@ export interface Sesion {
   rol: 'CLIENTE' | 'BARISTA' | 'ADMIN';
   nombre: string;
   email?: string;
+  version: 2;
 }
 
 interface AuthResponse {
@@ -20,6 +21,7 @@ interface AuthResponse {
   name?: unknown;
   email?: unknown;
   rol?: unknown;
+  rolAcceso?: unknown;
   role?: unknown;
   usuario?: unknown;
   user?: unknown;
@@ -100,7 +102,9 @@ export class AutenticacionService {
 
     const nombreValor = usuario['nombre'] ?? usuario['name'] ?? data['nombre'] ?? data['name'];
     const emailValor = usuario['email'] ?? data['email'];
-    const rolValor = usuario['rol'] ?? usuario['role'] ?? data['rol'] ?? data['role'];
+    const rolValor = usuario['rolAcceso'] ?? usuario['rol'] ?? usuario['role']
+      ?? data['rolAcceso'] ?? data['rol'] ?? data['role']
+      ?? root['rolAcceso'] ?? root['rol'] ?? root['role'];
     const rolTexto = typeof rolValor === 'string' ? rolValor.replace(/^ROLE_/i, '').toUpperCase() : '';
     const rol: Sesion['rol'] = rolTexto === 'ADMIN' || rolTexto === 'BARISTA'
       ? rolTexto
@@ -110,7 +114,8 @@ export class AutenticacionService {
       token,
       rol,
       nombre: typeof nombreValor === 'string' ? nombreValor : nombreAlternativo,
-      email: typeof emailValor === 'string' ? emailValor : emailAlternativo
+      email: typeof emailValor === 'string' ? emailValor : emailAlternativo,
+      version: 2
     };
   }
 
@@ -125,7 +130,10 @@ export class AutenticacionService {
     if (!valor) return null;
 
     try {
-      return JSON.parse(valor) as Sesion;
+      const sesion = JSON.parse(valor) as Partial<Sesion>;
+      if (sesion.version === 2 && sesion.token && sesion.rol) return sesion as Sesion;
+      localStorage.removeItem('coffeestation_sesion');
+      return null;
     } catch {
       localStorage.removeItem('coffeestation_sesion');
       return null;

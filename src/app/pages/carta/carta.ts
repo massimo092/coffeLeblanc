@@ -6,6 +6,7 @@ import { ProductoService } from '../../services/producto-service';
 import { CategoriaDTO, ProductoDTO } from '../../models/producto';
 import { CoffeeStationService } from '../../services/coffee-station-service';
 import { CarritoService } from '../../services/carrito-service';
+import { AutenticacionService } from '../../services/autenticacion-service';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputNumberModule } from 'primeng/inputnumber';
@@ -31,6 +32,7 @@ export class Carta implements OnDestroy {
   private productoService = inject(ProductoService);
   private coffeeService = inject(CoffeeStationService);
   private carritoService = inject(CarritoService);
+  auth = inject(AutenticacionService);
 
   productos = signal<ProductoDTO[]>([]);
   filtro = signal('');
@@ -40,6 +42,8 @@ export class Carta implements OnDestroy {
   disponibilidadActiva = signal<'todos' | 'disponibles' | 'agotados' | 'sin-informar'>('todos');
   alergenoActivo = signal('');
   categorias = signal<CategoriaDTO[]>([]);
+  categoriasCargadas = signal(false);
+  private categoriasDisponibles = signal(false);
   readonly disponibilidadOpciones = [
     { label: 'Todos', value: 'todos' },
     { label: 'Disponibles', value: 'disponibles' },
@@ -56,6 +60,8 @@ export class Carta implements OnDestroy {
   visibles = computed(() =>
     this.productos()
       .filter(p => p.nombre.toLowerCase().includes(this.filtro().toLowerCase())
+        && this.categoriasDisponibles()
+        && this.categorias().some(categoria => categoria.id === p.categoriaId && categoria.disponibilidad)
         && (this.precioMinimo() === null || p.precio >= this.precioMinimo()!)
         && (this.precioMaximo() === null || p.precio <= this.precioMaximo()!)
         && (this.disponibilidadActiva() === 'todos'
@@ -68,15 +74,12 @@ export class Carta implements OnDestroy {
   alergenos = computed(() => [...new Set(this.productos().flatMap(producto => producto.alergenos ?? []))].sort());
 
   constructor() {
-    this.coffeeService.categorias().subscribe({
-      next: categorias => this.categorias.set(categorias),
-      error: err => {
-        console.error('Error al cargar las categorías', err);
-        this.error.set('No se pudieron cargar las categorías de la carta.');
-      }
-    });
+    this.cargarCategorias();
     this.cargarCarta();
-    this.refresco = setInterval(() => this.cargarCarta(), 30000);
+    this.refresco = setInterval(() => {
+      this.cargarCarta();
+      this.cargarCategorias();
+    }, 30000);
   }
 
   ngOnDestroy(): void {
@@ -104,6 +107,21 @@ export class Carta implements OnDestroy {
         console.error('Error al cargar la carta', err);
         this.error.set('No se pudo cargar la carta desde el servidor. Comprueba que el backend esté iniciado.');
         this.cargando.set(false);
+      }
+    });
+  }
+
+  private cargarCategorias(): void {
+    this.coffeeService.categorias().subscribe({
+      next: categorias => {
+        this.categorias.set(categorias);
+        this.categoriasDisponibles.set(true);
+        this.categoriasCargadas.set(true);
+      },
+      error: err => {
+        console.error('Error al cargar las categorías', err);
+        this.error.set('No se pudieron cargar las categorías de la carta.');
+        this.categoriasCargadas.set(true);
       }
     });
   }

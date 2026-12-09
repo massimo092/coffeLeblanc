@@ -12,6 +12,7 @@ export const routes: Routes = [
   { path: 'seguimiento', loadComponent: () => import('./pages/seguimiento/seguimiento').then(module => module.Seguimiento), canActivate: [rolGuard], data: { roles: ['CLIENTE'] } },
   { path: 'barra', loadComponent: () => import('./pages/barra/barra').then(module => module.Barra), canActivate: [rolGuard], data: { roles: ['BARISTA', 'ADMIN'] } },
   { path: 'administracion/pedidos', loadComponent: () => import('./pages/gestion-pedidos/gestion-pedidos').then(module => module.GestionPedidos), canActivate: [rolGuard], data: { roles: ['ADMIN'] } },
+  { path: 'administracion/productos/:id', loadComponent: () => import('./pages/editar-producto/editar-producto').then(module => module.EditarProducto), canActivate: [rolGuard], data: { roles: ['ADMIN'] } },
   { path: 'administracion', loadComponent: () => import('./pages/administracion/administracion').then(module => module.Administracion), canActivate: [rolGuard], data: { roles: ['ADMIN'] } },
   { path: '**', redirectTo: '' }
 ];

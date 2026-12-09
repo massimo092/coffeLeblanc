@@ -1,7 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CategoriaDTO, PaginaDTO, ProductoDTO } from '../../models/producto';
+import { RouterLink } from '@angular/router';
+import { AlergenoDTO, CategoriaDTO, PaginaDTO, ProductoDTO } from '../../models/producto';
 import {
   CoffeeStationService, CuponDTO, InformeVentasDTO, ProductoTopDTO
 } from '../../services/coffee-station-service';
@@ -12,16 +13,18 @@ import { CardModule } from 'primeng/card';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
+import { TabsModule } from 'primeng/tabs';
+import { TagModule } from 'primeng/tag';
 
 type ProductoFormulario = {
-  id?: number;
   nombre: string;
   descripcion: string;
   precio: number;
   categoriaId: number | null;
-  alergenosIds: string;
+  alergenosIds: number[];
 };
 
 type CuponFormulario = {
@@ -38,7 +41,7 @@ type CuponFormulario = {
 @Component({
   selector: 'app-administracion',
   standalone: true,
-  imports: [CurrencyPipe, FormsModule, Navegacion, ButtonModule, CardModule, InputNumberModule, InputTextModule, MessageModule, SelectModule, TableModule],
+  imports: [CurrencyPipe, FormsModule, RouterLink, Navegacion, ButtonModule, CardModule, InputNumberModule, InputTextModule, MessageModule, MultiSelectModule, SelectModule, TableModule, TabsModule, TagModule],
   templateUrl: './administracion.html',
   styleUrl: './administracion.css'
 })
@@ -47,11 +50,14 @@ export class Administracion {
   private productosApi = inject(ProductoService);
   productos = signal<ProductoDTO[]>([]);
   categorias = signal<CategoriaDTO[]>([]);
+  alergenos = signal<AlergenoDTO[]>([]);
+  alergenosListos = signal(false);
   ventas = signal<InformeVentasDTO | null>(null);
   top = signal<ProductoTopDTO[]>([]);
   error = signal('');
   exito = signal('');
   guardando = signal(false);
+  activeTab = signal<string | number>('carta');
   readonly hoy = new Date().toISOString().slice(0, 10);
   informeFecha = this.hoy;
   desde = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
@@ -69,18 +75,32 @@ export class Administracion {
       next: values => this.categorias.set(values),
       error: err => this.fallar(err, 'No se pudieron cargar las categorías.')
     });
+    this.api.alergenos().subscribe({
+      next: values => {
+        this.alergenos.set(values);
+        this.alergenosListos.set(true);
+      },
+      error: err => this.fallar(err, 'No se pudieron cargar los alérgenos.')
+    });
     this.cargarInformes();
   }
 
-  elegirProducto(item: ProductoDTO): void {
-    this.producto = {
-      id: item.id,
-      nombre: item.nombre,
-      descripcion: item.descripcion ?? '',
-      precio: item.precio,
-      categoriaId: item.categoriaId,
-      alergenosIds: item.alergenosIds?.join(', ') ?? ''
-    };
+  seleccionarTab(tab: string | number | undefined): void {
+    if (tab !== undefined) this.activeTab.set(tab);
+  }
+
+  cambiarDisponibilidadCategoria(categoria: CategoriaDTO): void {
+    const disponible = !categoria.disponibilidad;
+    this.api.cambiarDisponibilidadCategoria(categoria.id, disponible).subscribe({
+      next: () => {
+        this.exito.set(`Categoría ${categoria.categoria}: ${disponible ? 'activada' : 'agotada'}.`);
+        this.api.categorias().subscribe({
+          next: values => this.categorias.set(values),
+          error: err => this.fallar(err, 'Se actualizó la categoría, pero no se pudo refrescar.')
+        });
+      },
+      error: err => this.fallar(err, 'No se pudo cambiar la disponibilidad de la categoría.')
+    });
   }
 
   categoriaOpciones(): { id: number; categoria: string }[] {
@@ -92,8 +112,7 @@ export class Administracion {
       this.error.set('Completa nombre, precio y categoría con valores válidos.');
       return;
     }
-    const alergenosIds = [...new Set(this.producto.alergenosIds.split(',')
-      .map(value => Number(value.trim())).filter(value => Number.isInteger(value) && value > 0))];
+    const alergenosIds = [...new Set(this.producto.alergenosIds)];
     const payload: Partial<ProductoDTO> = {
       nombre: this.producto.nombre.trim(),
       descripcion: this.producto.descripcion.trim(),
@@ -103,12 +122,9 @@ export class Administracion {
     };
     this.guardando.set(true);
     this.error.set('');
-    const request = this.producto.id
-      ? this.api.actualizarProducto(this.producto.id, payload)
-      : this.api.crearProducto(payload);
-    request.subscribe({
+    this.api.crearProducto(payload).subscribe({
       next: () => {
-        this.exito.set(this.producto.id ? 'Producto actualizado.' : 'Producto creado.');
+        this.exito.set('Producto creado.');
         this.producto = this.formularioVacio();
         this.guardando.set(false);
         this.recargarProductos();
@@ -182,7 +198,7 @@ export class Administracion {
   }
 
   private formularioVacio(): ProductoFormulario {
-    return { nombre: '', descripcion: '', precio: 0, categoriaId: null, alergenosIds: '' };
+    return { nombre: '', descripcion: '', precio: 0, categoriaId: null, alergenosIds: [] };
   }
 
   private cuponVacio(): CuponFormulario {

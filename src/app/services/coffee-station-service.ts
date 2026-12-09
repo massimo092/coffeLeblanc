@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { map } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { CategoriaDTO, PaginaDTO, ProductoDTO } from '../models/producto';
+import { AlergenoDTO, CategoriaDTO, PaginaDTO, ProductoDTO } from '../models/producto';
 
 export interface LineaPedidoRequest {
   productoId: number;
@@ -106,6 +106,10 @@ export class CoffeeStationService {
 
   categorias() {
     return this.http.get<CategoriaDTO[]>(`${this.api}/categorias`);
+  }
+
+  alergenos() {
+    return this.http.get<AlergenoDTO[]>(`${this.api}/alergenos`);
   }
 
   cambiarDisponibilidadCategoria(id: number, disponible: boolean) {

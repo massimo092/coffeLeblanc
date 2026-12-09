@@ -28,6 +28,12 @@ export interface CategoriaDTO {
   disponibilidad: boolean;
 }
 
+export interface AlergenoDTO {
+  id: number;
+  nombre: string;
+  descripcion?: string;
+}
+
 /** Clase de dominio con comportamiento sobre un producto. */
 export class Producto {
   constructor(private dto: ProductoDTO) {}

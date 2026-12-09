@@ -59,7 +59,6 @@
 .menu { padding-top: 62px; padding-bottom: 90px; background: #fff; }
 .eyebrow { color: #d80b18; font-size: 9px; font-weight: 800; letter-spacing: 3px; }
 .menu h2 { font-family: 'Libre Caslon Display', Georgia, serif; font-size: 52px; letter-spacing: -1.5px; font-weight: 400; color: #2b2525; }
-.menu-note { max-width: 360px; margin-left: auto; color: #514a4a; font-size: 13px; line-height: 1.65; }
 .toolbar { min-height: 72px; border-top: 1px solid #ebe7df; border-bottom: 1px solid #ebe7df; }
 .category-btn { height: 38px; white-space: nowrap; border: 1px solid #e9e3d8; background: #fff; color: #71676a; font-size: 12px; }
 .category-btn.active { border-color: #d80b18; background: #d80b18; color: #fff; transform: rotate(-1deg); }
@@ -89,7 +88,6 @@
   .hero-details strong { font-size: 13px; }
   .menu { padding-top: 50px; padding-bottom: 70px; }
   .menu h2 { font-size: 44px; }
-  .menu-note { display: none; }
   .search-box { width: 100%; }
   .product-image { height: 260px; }
 }
