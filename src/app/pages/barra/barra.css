@@ -1,0 +1,6 @@
+.bar-page { min-height: 80vh; }
+.eyebrow { color: #d80b18; font-size: .72rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.order-card { border-left: 4px solid #d80b18 !important; }
+.order-summary { display: grid; gap: .75rem; padding: 1rem; border-radius: .6rem; background: #f5f1eb; }
+.order-summary > div { display: flex; justify-content: space-between; gap: 1rem; }
+.order-summary small { color: #71685e; line-height: 1.5; }

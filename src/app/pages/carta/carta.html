@@ -1,0 +1,125 @@
+<app-navegacion />
+
+<main>
+  <section class="hero position-relative d-flex align-items-center">
+    <div class="hero-shade position-absolute inset-0"></div>
+    <div class="container-fluid px-3 px-lg-5 position-relative z-1">
+      <div class="hero-copy">
+        <p class="status"><span></span> ABIERTO HOY HASTA LAS 01:30</p>
+        <h1>Tu pausa,<br><em>después de</em><br>todo.</h1>
+        <p class="lead mb-4">Café de especialidad, sobremesas lentas y una carta<br class="d-none d-md-block"> que cobra vida cuando cae la tarde.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a pButton rounded class="px-4 py-3 fw-bold" href="#carta">Explorar la carta <i class="bi bi-arrow-right ms-2"></i></a>
+          <a pButton outlined severity="contrast" rounded class="hero-order-button px-4 py-3" routerLink="/carrito">Ver mi pedido</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-details container-fluid px-3 px-lg-5 position-absolute bottom-0 z-1">
+      <div class="row mx-0">
+        <div class="col-4"><small>ORIGEN</small><strong>Tueste semanal</strong></div>
+        <div class="col-4"><small>TIEMPO MEDIO</small><strong>8–12 min</strong></div>
+        <div class="col-4"><small>RECOGIDA</small><strong>Barra principal</strong></div>
+      </div>
+    </div>
+  </section>
+
+  @if (error()) {
+    <div class="container-fluid px-3 px-lg-5 pt-3">
+      <p-message severity="error" styleClass="w-100 mb-0" role="alert">{{ error() }}</p-message>
+    </div>
+  }
+
+  <section class="menu container-fluid px-3 px-lg-5" id="carta">
+    <div class="row align-items-end mb-4">
+      <div class="col-md-7">
+        <p class="eyebrow mb-2">CARTA DE HOY</p>
+        <h2>Elige tu momento.</h2>
+      </div>
+      <div class="col-md-5">
+        <p class="menu-note mb-0">Busca por nombre, categoría, precio, disponibilidad o alérgenos. Los productos agotados se indican en la carta.</p>
+      </div>
+    </div>
+
+    <div class="toolbar d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div class="d-flex flex-wrap gap-2">
+        <button pButton type="button" class="category-btn rounded-pill"
+                [outlined]="categoriaActiva() !== null"
+                [class.active]="categoriaActiva() === null"
+                (click)="seleccionarCategoria(null)">Todos</button>
+        @for (categoria of categorias(); track categoria.id) {
+          <button pButton type="button" class="category-btn rounded-pill"
+                  [outlined]="categoriaActiva() !== categoria.id"
+                  [class.active]="categoriaActiva() === categoria.id"
+                  (click)="seleccionarCategoria(categoria.id)">{{ categoria.categoria }}</button>
+        }
+      </div>
+      <p-inputgroup class="search-box">
+        <span class="p-inputgroup-addon"><i class="bi bi-search"></i></span>
+        <input pInputText class="border-0 shadow-none" type="search" placeholder="Buscar producto"
+               (input)="actualizarFiltro($any($event.target).value)">
+      </p-inputgroup>
+    </div>
+
+    <div class="row g-2 align-items-end mb-4 catalog-filters">
+      <div class="col-6 col-md-2">
+        <label class="form-label small" for="precioMin">Precio mínimo</label>
+        <p-inputnumber inputId="precioMin" [ngModel]="precioMinimo()" (ngModelChange)="precioMinimo.set($event)"
+                       [min]="0" [step]="0.5" styleClass="w-100" inputStyleClass="w-100" />
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small" for="precioMax">Precio máximo</label>
+        <p-inputnumber inputId="precioMax" [ngModel]="precioMaximo()" (ngModelChange)="precioMaximo.set($event)"
+                       [min]="0" [step]="0.5" styleClass="w-100" inputStyleClass="w-100" />
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small" for="disponibilidad">Disponibilidad</label>
+        <p-select inputId="disponibilidad" [options]="disponibilidadOpciones" optionLabel="label" optionValue="value"
+                  [ngModel]="disponibilidadActiva()" (ngModelChange)="disponibilidadActiva.set($event)" styleClass="w-100" />
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small" for="alergenos">Contiene alérgeno</label>
+        <p-select inputId="alergenos" [options]="alergenos()" [ngModel]="alergenoActivo()"
+                  (ngModelChange)="alergenoActivo.set($event ?? '')" placeholder="Ninguno"
+                  [showClear]="true" styleClass="w-100" />
+      </div>
+      <div class="col-12 col-md-2">
+        <button pButton outlined severity="secondary" class="w-100" type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
+      </div>
+    </div>
+
+    @if (cargando()) {
+      <div class="text-center py-5" role="status">
+        <p-progress-spinner ariaLabel="Cargando carta" />
+      </div>
+    } @else {
+      <div class="row g-3 g-lg-4">
+        @for (p of visibles(); track p.id) {
+          <div class="col-sm-6 col-lg-3">
+            <p-card styleClass="product-card h-100">
+              <a class="product-image d-block text-decoration-none" [routerLink]="['/producto', p.id]" [style.background-image]="'url(' + imagenProducto(p) + ')'">
+                @if (p.disponible === false) { <p-tag severity="secondary" styleClass="availability" value="Agotado" /> }
+                @else if (p.disponible === true) { <p-tag severity="success" styleClass="availability" value="Disponible" /> }
+                @else { <p-tag severity="warn" styleClass="availability" value="Estado no informado" /> }
+              </a>
+              <div class="card-body d-flex flex-column justify-content-between">
+                <div>
+                  <h3 class="card-title h5"><a class="text-decoration-none text-dark" [routerLink]="['/producto', p.id]">{{ p.nombre }}</a></h3>
+                  <p class="card-text">{{ p.descripcion || descripcionProducto(p) }}</p>
+                </div>
+                <div class="d-flex align-items-center justify-content-between mt-3">
+                  <strong class="price">{{ p.precio | number:'1.2-2' }} €</strong>
+                  <button pButton type="button" rounded class="add-btn" (click)="anadirAlCarrito(p)" [disabled]="p.disponible === false"
+                          aria-label="Añadir {{ p.nombre }}">
+                    <i class="bi bi-plus-lg"></i>
+                  </button>
+                </div>
+              </div>
+            </p-card>
+          </div>
+        } @empty {
+          <div class="col-12"><p class="empty text-center py-5">No hay productos que coincidan con tu búsqueda.</p></div>
+        }
+      </div>
+    }
+  </section>
+</main>

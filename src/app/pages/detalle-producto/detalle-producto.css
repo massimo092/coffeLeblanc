@@ -1,0 +1,6 @@
+.detail-page { min-height: 75vh; }
+.eyebrow { color: #d80b18; font-size: .75rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+.detail-image { min-height: 440px; background-position: center; background-size: cover; }
+.allergen-box { border-top: 1px solid #e8e1d8; border-bottom: 1px solid #e8e1d8; padding: 1rem 0; }
+.btn-danger { background: #d80b18; border-color: #d80b18; }
+@media (max-width: 767.98px) { .detail-image { min-height: 280px; } }

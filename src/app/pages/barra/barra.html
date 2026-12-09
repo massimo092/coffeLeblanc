@@ -1,0 +1,140 @@
+<app-navegacion />
+<main class="container py-5 mt-5 bar-page">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div><p class="eyebrow mb-1">OPERACIONES</p><h1>Tablero de barra</h1><p class="text-secondary mb-0">La cola se actualiza automáticamente cada 15 segundos.</p></div>
+    <button pButton outlined type="button" (click)="recargar()"><i class="bi bi-arrow-clockwise me-2"></i>Actualizar</button>
+  </div>
+  @if (error()) { <p-message severity="error" styleClass="w-100 mb-3" role="alert">{{ error() }}</p-message> }
+  @if (exito()) { <p-message severity="success" styleClass="w-100 mb-3" role="status">{{ exito() }}</p-message> }
+
+  <section class="mb-5" id="nuevo-pedido">
+    <h2 class="h4 mb-3">Crear pedido de mostrador</h2>
+    <p class="text-secondary">Añade hasta 15 productos diferentes. Las cantidades repetidas se agrupan y la API calcula el turno y el importe definitivo.</p>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <p-card styleClass="border-0 shadow-sm h-100">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-7">
+              <label class="form-label" for="barProduct">Producto disponible</label>
+              <p-select inputId="barProduct" [options]="productosDisponibles()" optionLabel="nombre" optionValue="id"
+                        [(ngModel)]="productoSeleccionado" placeholder="Selecciona un producto" styleClass="w-100" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="barQuantity">Cantidad</label>
+              <p-inputnumber inputId="barQuantity" [(ngModel)]="cantidadSeleccionada" [min]="1" [max]="20"
+                             [minFractionDigits]="0" [maxFractionDigits]="0" styleClass="w-100" inputStyleClass="w-100" />
+            </div>
+            <div class="col-md-2">
+              <button pButton type="button" class="w-100" aria-label="Añadir producto" (click)="anadirLinea()"><i class="bi bi-plus-lg"></i></button>
+            </div>
+          </div>
+          @if (!productosDisponibles().length) {
+            <p-message severity="warn" styleClass="w-100 mt-3">No hay productos disponibles para añadir al pedido.</p-message>
+          }
+          <p-table [value]="lineasNuevoPedido()" responsiveLayout="scroll" styleClass="mt-4">
+            <ng-template #header><tr><th>Producto</th><th>Cantidad</th><th>Importe</th><th></th></tr></ng-template>
+            <ng-template #body let-linea><tr>
+              <td>{{ nombreProducto(linea.productoId) }}</td><td>{{ linea.cantidad }}</td>
+              <td>{{ importeLinea(linea.productoId, linea.cantidad) | currency:'EUR' }}</td>
+              <td><button pButton text severity="danger" type="button" aria-label="Quitar producto" (click)="quitarLinea(linea.productoId)"><i class="bi bi-trash"></i></button></td>
+            </tr></ng-template>
+            <ng-template #emptymessage><tr><td colspan="4" class="text-center text-secondary py-4">Todavía no hay productos en el pedido.</td></tr></ng-template>
+          </p-table>
+        </p-card>
+      </div>
+      <div class="col-lg-5">
+        <p-card styleClass="border-0 shadow-sm h-100">
+          <h3 class="h5">Cupón y total</h3>
+          <label class="form-label" for="barCoupon">Código de cupón (opcional)</label>
+          <div class="d-flex gap-2">
+            <input pInputText id="barCoupon" class="flex-grow-1" [(ngModel)]="codigoCupon" (ngModelChange)="limpiarValidacionCupon()" placeholder="Introduce el código">
+            <button pButton outlined type="button" [disabled]="validandoCupon() || !codigoCupon.trim()" (click)="validarCupon()">Validar</button>
+          </div>
+          @if (validacionCupon(); as validacion) {
+            <p-message severity="success" styleClass="w-100 mt-3">Descuento: {{ validacion.descuento | currency:'EUR' }} · Total con cupón: {{ validacion.totalConDescuento | currency:'EUR' }}</p-message>
+          }
+          <div class="order-summary mt-4">
+            <div><span>Subtotal estimado</span><strong>{{ subtotalNuevoPedido() | currency:'EUR' }}</strong></div>
+            <small>El total definitivo, el descuento aplicable y el turno los devuelve el servidor al crear el pedido.</small>
+          </div>
+          <label class="form-label mt-3" for="barMemberDni">DNI de socio FitZone (opcional)</label>
+          <input pInputText id="barMemberDni" class="w-100" [(ngModel)]="dniSocio" maxlength="9" autocomplete="off">
+          <small class="d-block text-secondary mt-2">La API no permite asociar el email del cliente al pedido de barra; los cupones personales no se pueden aplicar desde esta pantalla.</small>
+          <button pButton severity="danger" type="button" class="w-100 mt-4" [disabled]="enviandoPedido() || !lineasNuevoPedido().length" (click)="crearPedido()">
+            @if (enviandoPedido()) { <p-progress-spinner ariaLabel="Creando pedido" [style]="{ width: '1rem', height: '1rem' }" class="me-2" /> }
+            Crear pedido
+          </button>
+        </p-card>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-5">
+    <h2 class="h4 mb-3">Cola de pedidos</h2>
+    @if (cargando()) { <div class="text-center py-4"><p-progress-spinner ariaLabel="Cargando pedidos" /></div> }
+    <div class="row g-3">
+      @for (pedido of pedidos(); track pedido.id) {
+        <div class="col-md-6 col-xl-4">
+          <p-card styleClass="h-100 shadow-sm border-0 order-card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div><p class="eyebrow mb-1">TURNO {{ pedido.numeroTurno }}</p><h3 class="h5">Pedido #{{ pedido.id }}</h3></div>
+                <p-tag [severity]="estado(pedido.estado) === 'PENDIENTE' ? 'warn' : estado(pedido.estado) === 'EN_PREPARACION' ? 'info' : estado(pedido.estado) === 'LISTO' ? 'success' : 'secondary'"
+                       [value]="etiqueta(estado(pedido.estado))" />
+              </div>
+              <p class="small text-secondary">{{ pedido.fechaHora | date:'short' }} · {{ pedido.total | currency:'EUR' }}</p>
+              @if (pedido.lineas?.length) {
+                <ul class="small mb-3">@for (linea of pedido.lineas; track linea.productoId) { <li>{{ linea.cantidad }} × {{ nombreProducto(linea.productoId) }}</li> }</ul>
+              }
+              @if (siguienteDisponible(pedido.estado)) {
+                <button pButton severity="danger" size="small" type="button" [disabled]="operando() === pedido.id" (click)="avanzar(pedido)">
+                  @if (operando() === pedido.id) { <p-progress-spinner ariaLabel="Actualizando pedido" [style]="{ width: '1rem', height: '1rem' }" class="me-2" /> }
+                  {{ accion(pedido.estado) }}
+                </button>
+              }
+            </div>
+          </p-card>
+        </div>
+      } @empty {
+        @if (!cargando()) { <div class="col-12"><p-message severity="info" styleClass="w-100">No hay pedidos en cola.</p-message></div> }
+      }
+    </div>
+  </section>
+
+  <section class="row g-4">
+    <div class="col-lg-7">
+      <h2 class="h4 mb-3">Disponibilidad de productos</h2>
+      <div class="list-group shadow-sm">
+        @for (producto of productos(); track producto.id) {
+          <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
+            <div><strong>{{ producto.nombre }}</strong><div class="small text-secondary">{{ producto.categoriaNombre }}</div></div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="small text-secondary">
+                @if (estadoProducto(producto) === undefined) { Estado no informado }
+                @else { {{ estadoProducto(producto) ? 'Disponible' : 'Agotado' }} }
+              </span>
+              <button pButton outlined [severity]="estadoProducto(producto) === false ? 'success' : 'danger'"
+                      size="small" type="button" (click)="cambiarProducto(producto)">
+                {{ estadoProducto(producto) === false ? 'Reponer' : 'Agotar' }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <h2 class="h4 mb-3">Disponibilidad de categorías</h2>
+      <div class="list-group shadow-sm">
+        @for (categoria of categorias(); track categoria.id) {
+          <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
+            <div><strong>{{ categoria.categoria }}</strong><div class="small text-secondary">{{ categoria.productos }} productos</div></div>
+            <button pButton outlined [severity]="categoria.disponibilidad ? 'danger' : 'success'"
+                    size="small" type="button" (click)="cambiarCategoria(categoria)">
+              {{ categoria.disponibilidad ? 'Desactivar' : 'Activar' }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+</main>

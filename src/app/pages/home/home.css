@@ -1,0 +1,38 @@
+:host { display: block; min-height: 100vh; color: #2b2525; }
+.home-page { padding-top: 76px; }
+.home-hero {
+  position: relative; display: flex; align-items: center; min-height: 560px; overflow: hidden;
+  color: #fff; background: linear-gradient(90deg, rgba(15,12,12,.94), rgba(15,12,12,.55) 60%, rgba(15,12,12,.18)), url('/images/hero.jpg') center 55% / cover no-repeat;
+}
+.hero-content { padding-top: 3rem; padding-bottom: 4rem; }
+.eyebrow { color: #d80b18; font-size: .7rem; font-weight: 800; letter-spacing: .2em; }
+.home-hero h1 { margin: 1.4rem 0; font: 400 clamp(3rem, 7vw, 5.6rem)/.98 'Libre Caslon Display', Georgia, serif; letter-spacing: -.04em; }
+.home-hero h1 em { color: #e32632; }
+.hero-intro { max-width: 520px; color: #e5dfdc; font-size: 1.05rem; line-height: 1.8; margin-bottom: 2rem; }
+.hero-cta { padding: .9rem 1.4rem; color: #fff; background: #d80b18; border-color: #d80b18; font-weight: 700; }
+.hero-cta:hover { color: #fff; background: #a90712; border-color: #a90712; }
+.hero-caption { position: absolute; right: 3rem; bottom: 2rem; color: #fff; font-size: .65rem; letter-spacing: .23em; }
+.story-section { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 2rem; align-items: center; padding-top: 6rem; padding-bottom: 6rem; }
+.story-label { align-self: start; display: flex; gap: .8rem; color: #877d78; font-size: .65rem; font-weight: 800; letter-spacing: .17em; }
+.story-label span:first-child { color: #d80b18; }
+.story-copy h2, .values-section h2, .visit-section h2 { font: 400 clamp(2.2rem, 4vw, 3.5rem)/1.08 'Libre Caslon Display', Georgia, serif; }
+.story-copy > p:not(.eyebrow) { color: #726964; font-size: .94rem; line-height: 1.8; }
+.story-copy a { color: #9c0912; padding-left: 0; }
+.story-image { min-height: 380px; background: url('/images/hero.jpg') 68% center/cover no-repeat; }
+.values-section { padding: 5rem 0; background: #f5f1eb; }
+.values-section h2 { max-width: 570px; }
+.value-card { padding-top: 1.4rem; border-top: 1px solid #d8d0c6; }
+.value-card > span { color: #d80b18; font-size: .72rem; font-weight: 800; letter-spacing: .15em; }
+.value-card h3 { margin-top: 1.5rem; font: 400 1.55rem Georgia, serif; }
+.value-card p { max-width: 330px; color: #726964; line-height: 1.7; }
+.visit-section { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding-top: 5rem; padding-bottom: 5rem; }
+.visit-section h2 { margin-bottom: 0; }
+@media (max-width: 767.98px) {
+  .home-page { padding-top: 72px; }
+  .home-hero { min-height: 570px; background-position: 63% center; }
+  .hero-caption { right: 1rem; bottom: 1rem; }
+  .story-section { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 4rem; padding-bottom: 4rem; }
+  .story-image { min-height: 270px; }
+  .values-section { padding: 4rem 0; }
+  .visit-section { align-items: flex-start; flex-direction: column; padding-top: 4rem; padding-bottom: 4rem; }
+}

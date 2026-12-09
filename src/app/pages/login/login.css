@@ -1,0 +1,32 @@
+.login-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(115deg, transparent 0 72%, rgba(216,11,24,.95) 72% 76%, transparent 76%),
+    radial-gradient(circle at 20% 20%, #4a171c 0, #170b0d 35%, #090808 72%);
+  color: #171313;
+}
+.card {
+  border-radius: 2px;
+  border: 3px solid #d80b18 !important;
+  background: #f7f4ed;
+  transform: rotate(-.35deg);
+  clip-path: polygon(2% 0,100% 3%,97% 96%,0 100%);
+}
+.login-heading { color: #d80b18; }
+.login-heading i { display: inline-block; transform: rotate(-8deg); }
+.form-control { border: 1px solid #bbb4ad; border-radius: 0; background: #fff; }
+.form-control:focus { border-color: #d80b18; box-shadow: 4px 4px 0 rgba(216,11,24,.22); }
+.btn-dark {
+  border: 0;
+  background: #d80b18;
+  font-weight: 800;
+  clip-path: polygon(3% 0,100% 12%,96% 92%,0 100%);
+}
+.btn-dark:hover { background: #8d0710; }
+.account-switch {
+  width: 100%;
+  color: #171313;
+  text-decoration: none;
+  font-size: 13px;
+}
+.account-switch strong { color: #d80b18; }

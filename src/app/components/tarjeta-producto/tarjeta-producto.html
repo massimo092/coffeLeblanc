@@ -1,0 +1,5 @@
+<p-card styleClass="tarjeta">
+  <h3>{{ producto().nombre }}</h3>
+  <p>{{ producto().precio }} €</p>
+  <button pButton severity="danger" type="button" (click)="anadir.emit(producto())">Añadir</button>
+</p-card>

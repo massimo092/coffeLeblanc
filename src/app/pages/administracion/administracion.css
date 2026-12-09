@@ -1,0 +1,5 @@
+.admin-page { min-height: 80vh; }
+.eyebrow { color: #d80b18; font-size: .72rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.metric { display: grid; gap: .35rem; padding: 1rem; border-radius: .6rem; background: #f5f1eb; }
+.metric small { color: #71685e; }
+.metric strong { font-size: 1.25rem; }

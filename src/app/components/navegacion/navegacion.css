@@ -1,0 +1,38 @@
+:host { display: block; }
+
+.cs-navbar {
+  min-height: 76px;
+  padding: .5rem 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  background: rgba(10,9,9,.94);
+  backdrop-filter: blur(8px);
+}
+
+.navbar-brand { color: #f7f4ed; text-decoration: none; }
+.navbar-brand strong { font-family: Georgia, serif; font-size: 16px; letter-spacing: 2px; }
+.navbar-brand small { color: #d80b18; font-size: 7px; letter-spacing: 4px; }
+.brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border: 2px solid #d80b18; border-radius: 0 50% 50% 50%; color: #fff; background: #d80b18; }
+.account-button { max-width: 220px; overflow: hidden; white-space: nowrap; background: #d80b18; color: #fff; }
+.account-button:hover { background: #8d0710; }
+.cart-link { color: #fff; }
+:host ::ng-deep .cart-link p-badge { position: absolute; top: -.35rem; right: -.45rem; }
+
+:host ::ng-deep .p-menubar {
+  min-height: 60px;
+  justify-content: space-between;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+:host ::ng-deep .p-menubar-item-link,
+:host ::ng-deep .p-menubar-button { color: #f7f4ed; }
+
+:host ::ng-deep .p-menubar-item-link:hover,
+:host ::ng-deep .p-menubar-button:hover { background: rgba(216,11,24,.25); }
+
+@media (max-width: 767.98px) {
+  .cs-navbar { padding: .5rem .75rem; }
+  :host ::ng-deep .p-menubar { gap: .75rem; }
+  :host ::ng-deep .p-menubar-end { margin-left: auto; }
+}

@@ -1,0 +1,29 @@
+<nav class="cs-navbar fixed-top">
+  <p-menubar [model]="enlaces()" styleClass="border-0 rounded-0 bg-transparent">
+    <ng-template #start>
+      <a class="navbar-brand d-flex align-items-center gap-2 me-4" routerLink="/" aria-label="Coffee Station">
+        <span class="brand-mark"><i class="bi bi-cup-hot"></i></span>
+        <span><strong class="d-block">COFFEE STATION</strong><small>CAFÉ · COFFEE · NOCHE</small></span>
+      </a>
+    </ng-template>
+    <ng-template #end>
+      <div class="d-flex align-items-center gap-2">
+        <a pButton text class="text-white position-relative cart-link" routerLink="/carrito" aria-label="Abrir carrito">
+          <i class="bi bi-bag"></i>
+          @if (carrito.cantidad() > 0) {
+            <p-badge [value]="carrito.cantidad().toString()" severity="danger" />
+          }
+        </a>
+        @if (auth.sesionActual(); as sesion) {
+          <button pButton rounded class="account-button" type="button" (click)="accountMenu.toggle($event)">
+            <i class="bi bi-person-circle me-2"></i>{{ sesion.nombre || sesion.email || 'Mi cuenta' }}
+            <i class="bi bi-chevron-down ms-2"></i>
+          </button>
+          <p-menu #accountMenu [model]="cuentaItems" [popup]="true" />
+        } @else {
+          <a pButton rounded class="account-button" routerLink="/login">ACCEDER</a>
+        }
+      </div>
+    </ng-template>
+  </p-menubar>
+</nav>

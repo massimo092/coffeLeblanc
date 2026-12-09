@@ -1,0 +1,125 @@
+<app-navegacion />
+
+<main class="cart-page">
+  <div class="container py-5">
+    @if (pedidoConfirmado(); as recibo) {
+      @let pedido = recibo.pedido;
+      <p-card styleClass="confirmation border-0 shadow-sm mx-auto p-4 p-md-5 text-center">
+        <i class="bi bi-check-circle-fill display-3 mb-3"></i>
+        <p class="eyebrow mb-2">PEDIDO RECIBIDO</p>
+        <h1 class="display-6">¡Gracias por tu pedido!</h1>
+        <p class="text-secondary">Pedido #{{ pedido.id }} · Turno {{ pedido.numeroTurno }} · {{ pedido.estado }}</p>
+        @if (pedido.estadoIntegracionSocio === 'NO_DISPONIBLE') {
+          <p-message severity="warn" styleClass="w-100 text-start" role="status">{{ pedido.mensajeIntegracionSocio }}</p-message>
+        } @else if (pedido.estadoIntegracionSocio === 'INACTIVO') {
+          <p-message severity="info" styleClass="w-100 text-start" role="status">{{ pedido.mensajeIntegracionSocio }}</p-message>
+        } @else if (pedido.estadoIntegracionSocio === 'ACTIVO') {
+          <p class="small text-success">{{ pedido.mensajeIntegracionSocio }}</p>
+        }
+        @if (recibo.detalleCargando) {
+          <div class="small text-secondary mb-3"><p-progress-spinner ariaLabel="Cargando precios" [style]="{ width: '1rem', height: '1rem' }" class="me-2" />Cargando precios guardados...</div>
+        }
+        @if (recibo.detalleError) {
+          <p-message severity="warn" styleClass="w-100 text-start small" role="status">
+            El pedido se creó, pero la API no devolvió el detalle guardado. Los precios de los productos mostrados son los del carrito antes de confirmar.
+          </p-message>
+        }
+        <div class="receipt-lines text-start">
+          @for (linea of recibo.lineas; track linea.productoId) {
+            <div class="d-flex justify-content-between gap-3 py-2 border-bottom">
+              <span>{{ linea.cantidad }} × {{ linea.nombre }} <small class="text-secondary">({{ linea.precioUnitario | currency:'EUR':'symbol':'1.2-2':'es-ES' }} c/u)</small></span>
+              <strong>{{ (linea.cantidad * linea.precioUnitario) | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
+            </div>
+          }
+        </div>
+        <div class="receipt-totals text-start mt-3">
+          <div class="d-flex justify-content-between py-1"><span>Subtotal</span><strong>{{ pedido.subtotal | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong></div>
+          @if (pedido.descuento > 0) {
+            <div class="d-flex justify-content-between py-1"><span>Descuento</span><strong>−{{ pedido.descuento | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong></div>
+          }
+          <div class="d-flex justify-content-between py-1"><span>IVA incluido</span><strong>{{ pedido.iva | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong></div>
+          <div class="d-flex justify-content-between fs-5 border-top mt-2 pt-3"><strong>Total</strong><strong>{{ pedido.total | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong></div>
+        </div>
+        <a pButton severity="danger" class="rounded-pill px-4 mt-2" routerLink="/pedidos">Ver pedidos</a>
+      </p-card>
+    } @else {
+      <p class="eyebrow mb-2">TU SELECCIÓN</p>
+      <h1 class="display-5 mb-4">Mi carrito.</h1>
+
+      @if (error()) { <p-message severity="error" styleClass="w-100 mb-3" role="alert">{{ error() }}</p-message> }
+
+      @if (carrito.lineas().length === 0) {
+        <section class="empty-cart text-center py-5 px-3">
+          <i class="bi bi-bag display-4"></i>
+          <h2 class="h4 mt-3">Tu carrito está vacío</h2>
+          <p class="text-secondary">Añade algo rico desde nuestra carta.</p>
+          <a pButton severity="danger" class="rounded-pill px-4 mt-2" routerLink="/carta">Explorar la carta</a>
+        </section>
+      } @else {
+        <div class="row g-4">
+          <section class="col-lg-8" aria-label="Productos en el carrito">
+            @for (linea of carrito.lineas(); track linea.producto.id) {
+              <p-card styleClass="cart-line mb-3">
+                <div class="card-body d-flex align-items-center gap-3">
+                  <div class="line-image" [style.background-image]="'url(' + (linea.producto.categoriaId === 2 ? '/images/pastry.jpg' : '/images/coffee.jpg') + ')'"></div>
+                  <div class="flex-grow-1">
+                    <h2 class="h5 mb-1">{{ linea.producto.nombre }}</h2>
+                    <p class="text-secondary small mb-0">{{ linea.producto.precio | currency:'EUR':'symbol':'1.2-2':'es-ES' }} unidad</p>
+                  </div>
+                  <div class="quantity-control">
+                    <button pButton text size="small" type="button" aria-label="Quitar una unidad"
+                            (click)="actualizarCantidad(linea.producto.id, linea.cantidad - 1)">−</button>
+                    <span>{{ linea.cantidad }}</span>
+                    <button pButton text size="small" type="button" aria-label="Añadir una unidad"
+                            [disabled]="linea.cantidad >= 20"
+                            (click)="actualizarCantidad(linea.producto.id, linea.cantidad + 1)">+</button>
+                  </div>
+                  <strong class="line-total">{{ (linea.producto.precio * linea.cantidad) | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
+                  <button pButton text severity="danger" class="p-1" type="button" aria-label="Eliminar producto"
+                          (click)="carrito.quitar(linea.producto.id); cuponAplicado.set(null)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </p-card>
+            }
+          </section>
+
+          <aside class="col-lg-4">
+            <p-card styleClass="summary-card">
+              <div class="card-body p-4">
+                <h2 class="h5 mb-4">Resumen</h2>
+                <p class="small text-secondary">Los cupones se validan en el servidor y no se acumulan con otros descuentos.</p>
+                <p-inputgroup class="mb-3">
+                  <input pInputText class="coupon-code-input" type="text" placeholder="Código de cupón" aria-label="Código de cupón"
+                         [(ngModel)]="codigoCupon" (ngModelChange)="cambiarCupon($event)">
+                  <button pButton outlined type="button" (click)="validarCupon()" [disabled]="cargandoCupon()">
+                    @if (cargandoCupon()) { <p-progress-spinner ariaLabel="Validando cupón" [style]="{ width: '1rem', height: '1rem' }" /> } @else { Aplicar }
+                  </button>
+                </p-inputgroup>
+                <label class="form-label small" for="emailCliente">Email del cliente (necesario para cupones personales)</label>
+                <input pInputText id="emailCliente" class="w-100 mb-3" type="email" placeholder="tu@email.com"
+                       [(ngModel)]="emailCliente">
+                @if (cuponAplicado(); as cupon) {
+                  <div class="small text-success mb-3">Cupón {{ cupon.codigo }} aplicado: −{{ cupon.descuento | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</div>
+                }
+                <p class="form-text mb-4">Si has guardado tu DNI en tu cuenta, comprobamos automáticamente tu estado de socio FitZone al confirmar. Si el servicio no responde, el pedido se crea sin ese descuento.</p>
+                <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><strong>{{ carrito.subtotal() | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong></div>
+                @if (cuponAplicado(); as cupon) {
+                  <div class="d-flex justify-content-between mb-2 text-success"><span>Descuento</span><strong>−{{ cupon.descuento | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong></div>
+                  <div class="d-flex justify-content-between fs-5 border-top pt-3 mt-3"><strong>Total</strong><strong>{{ cupon.totalConDescuento | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong></div>
+                } @else {
+                  <div class="d-flex justify-content-between fs-5 border-top pt-3 mt-3"><strong>Total</strong><strong>{{ carrito.subtotal() | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong></div>
+                }
+                <button pButton severity="danger" class="rounded-pill w-100 py-3 mt-4" type="button"
+                        (click)="crearPedido()" [disabled]="creandoPedido() || carrito.lineas().length === 0">
+                  @if (creandoPedido()) { <p-progress-spinner ariaLabel="Creando pedido" [style]="{ width: '1rem', height: '1rem' }" class="me-2" /> }
+                  Confirmar pedido
+                </button>
+              </div>
+            </p-card>
+          </aside>
+        </div>
+      }
+    }
+  </div>
+</main>

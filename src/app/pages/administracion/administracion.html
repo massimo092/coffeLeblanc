@@ -1,0 +1,76 @@
+<app-navegacion />
+<main class="container py-5 mt-5 admin-page">
+  <div class="mb-4"><p class="eyebrow mb-1">PANEL ADMIN</p><h1>Administración</h1></div>
+  @if (error()) { <p-message severity="error" styleClass="w-100 mb-3" role="alert">{{ error() }}</p-message> }
+  @if (exito()) { <p-message severity="success" styleClass="w-100 mb-3" role="status">{{ exito() }}</p-message> }
+
+  <p-card styleClass="border-0 shadow-sm p-3 p-lg-4 mb-4">
+    <h2 class="h4">Gestión de carta</h2>
+    <p class="small text-secondary">El backend admite alta, edición y baja lógica de productos. Los alérgenos se envían mediante sus IDs; no hay endpoint para crear categorías ni consultar el catálogo de alérgenos.</p>
+    <form class="row g-3" (ngSubmit)="guardarProducto()">
+      <div class="col-md-4"><label class="form-label" for="prodNombre">Nombre</label><input pInputText id="prodNombre" name="prodNombre" class="w-100" [(ngModel)]="producto.nombre" required></div>
+      <div class="col-md-2"><label class="form-label" for="prodPrecio">Precio</label><p-inputnumber inputId="prodPrecio" name="prodPrecio" [(ngModel)]="producto.precio" [min]="0" [minFractionDigits]="2" [maxFractionDigits]="2" styleClass="w-100" inputStyleClass="w-100" required /></div>
+      <div class="col-md-3"><label class="form-label" for="prodCategoria">Categoría</label>
+        <p-select inputId="prodCategoria" name="prodCategoria" [options]="categoriaOpciones()" optionLabel="categoria"
+                  optionValue="id" [(ngModel)]="producto.categoriaId" placeholder="Selecciona categoría"
+                  styleClass="w-100" required />
+      </div>
+      <div class="col-md-3"><label class="form-label" for="prodAlergenos">IDs de alérgenos</label><input pInputText id="prodAlergenos" name="prodAlergenos" class="w-100" [(ngModel)]="producto.alergenosIds" placeholder="Ej.: 1, 3"></div>
+      <div class="col-12"><label class="form-label" for="prodDescripcion">Descripción</label><textarea pInputText id="prodDescripcion" name="prodDescripcion" class="w-100" rows="2" [(ngModel)]="producto.descripcion"></textarea></div>
+      <div class="col-12 d-flex gap-2">
+        <button pButton severity="danger" type="submit" [disabled]="guardando()">{{ producto.id ? 'Guardar cambios' : 'Crear producto' }}</button>
+        @if (producto.id) { <button pButton outlined severity="secondary" type="button" (click)="producto = {nombre:'', descripcion:'', precio:0, categoriaId:null, alergenosIds:''}">Cancelar edición</button> }
+      </div>
+    </form>
+    <p-table [value]="productos()" responsiveLayout="scroll" styleClass="mt-4">
+      <ng-template #header><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Acciones</th></tr></ng-template>
+      <ng-template #body let-item><tr>
+        <td>{{ item.nombre }}</td><td>{{ item.categoriaNombre || '—' }}</td><td>{{ item.precio | currency:'EUR' }}</td>
+        <td class="text-nowrap"><button pButton outlined severity="secondary" size="small" class="me-2" type="button" (click)="elegirProducto(item)">Editar</button>
+          <button pButton outlined severity="danger" size="small" type="button" (click)="darDeBaja(item)">Baja lógica</button></td>
+      </tr></ng-template>
+      <ng-template #emptymessage><tr><td colspan="4">No hay productos para mostrar.</td></tr></ng-template>
+    </p-table>
+  </p-card>
+
+  <p-card styleClass="border-0 shadow-sm p-3 p-lg-4 mb-4">
+    <h2 class="h4">Crear cupón</h2>
+    <p class="small text-secondary">La API permite crear y validar cupones, pero aún no ofrece operaciones para listar, editar o desactivar los existentes.</p>
+    <form class="row g-3" (ngSubmit)="crearCupon()">
+      <div class="col-sm-6 col-lg-3"><label class="form-label" for="couponCode">Código</label><input pInputText id="couponCode" name="couponCode" class="w-100" [(ngModel)]="cupon.codigo" required></div>
+      <div class="col-sm-6 col-lg-2"><label class="form-label" for="couponType">Tipo</label><p-select inputId="couponType" name="couponType" [options]="tiposCupon" [(ngModel)]="cupon.tipo" optionLabel="label" optionValue="value" styleClass="w-100" /></div>
+      <div class="col-sm-6 col-lg-2"><label class="form-label" for="couponValue">Valor</label><p-inputnumber inputId="couponValue" name="couponValue" [(ngModel)]="cupon.valor" [min]="0.01" [minFractionDigits]="2" [maxFractionDigits]="2" styleClass="w-100" inputStyleClass="w-100" required /></div>
+      <div class="col-sm-6 col-lg-2"><label class="form-label" for="couponUses">Usos máximos</label><p-inputnumber inputId="couponUses" name="couponUses" [(ngModel)]="cupon.usosMaximos" [min]="1" [minFractionDigits]="0" [maxFractionDigits]="0" styleClass="w-100" inputStyleClass="w-100" /></div>
+      <div class="col-sm-6 col-lg-3"><label class="form-label" for="couponMinimum">Importe mínimo</label><p-inputnumber inputId="couponMinimum" name="couponMinimum" [(ngModel)]="cupon.importeMinimo" [min]="0" [minFractionDigits]="2" [maxFractionDigits]="2" styleClass="w-100" inputStyleClass="w-100" /></div>
+      <div class="col-md-3"><label class="form-label" for="couponStart">Válido desde</label><input pInputText id="couponStart" name="couponStart" class="w-100" type="datetime-local" [(ngModel)]="cupon.fechaInicio"></div>
+      <div class="col-md-3"><label class="form-label" for="couponEnd">Válido hasta</label><input pInputText id="couponEnd" name="couponEnd" class="w-100" type="datetime-local" [(ngModel)]="cupon.fechaFin"></div>
+      <div class="col-md-4"><label class="form-label" for="couponEmail">Email personalizado (opcional)</label><input pInputText id="couponEmail" name="couponEmail" class="w-100" type="email" [(ngModel)]="cupon.emailCliente"></div>
+      <div class="col-12"><button pButton severity="danger" type="submit" [disabled]="guardando()">Crear cupón</button></div>
+    </form>
+  </p-card>
+
+  <p-card styleClass="border-0 shadow-sm p-3 p-lg-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+      <div><h2 class="h4 mb-1">Informes de ventas</h2><p class="small text-secondary mb-0">Ventas del día y productos más vendidos en el periodo.</p></div>
+      <button pButton outlined type="button" (click)="cargarInformes()">Actualizar informes</button>
+    </div>
+    <div class="row g-2 align-items-end mb-4">
+      <div class="col-sm-4"><label class="form-label" for="reportDay">Día</label><input pInputText id="reportDay" class="w-100" type="date" [(ngModel)]="informeFecha" name="reportDay"></div>
+      <div class="col-sm-3"><label class="form-label" for="reportFrom">Desde</label><input pInputText id="reportFrom" class="w-100" type="date" [(ngModel)]="desde" name="reportFrom"></div>
+      <div class="col-sm-3"><label class="form-label" for="reportTo">Hasta</label><input pInputText id="reportTo" class="w-100" type="date" [(ngModel)]="hasta" name="reportTo"></div>
+    </div>
+    @if (ventas(); as informe) {
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="metric"><small>Pedidos</small><strong>{{ informe.numeroPedidos }}</strong></div></div>
+        <div class="col-6 col-lg-3"><div class="metric"><small>Ventas</small><strong>{{ informe.total | currency:'EUR' }}</strong></div></div>
+        <div class="col-6 col-lg-3"><div class="metric"><small>Base imponible</small><strong>{{ informe.baseImponible | currency:'EUR' }}</strong></div></div>
+        <div class="col-6 col-lg-3"><div class="metric"><small>IVA</small><strong>{{ informe.iva | currency:'EUR' }}</strong></div></div>
+      </div>
+    }
+    <h3 class="h6">Productos más vendidos</h3>
+    <ol class="list-group list-group-numbered">
+      @for (item of top(); track item.productoId) { <li class="list-group-item d-flex justify-content-between"><span>{{ item.nombre }}</span><strong>{{ item.totalVendido }} uds.</strong></li> }
+      @empty { <li class="list-group-item text-secondary">No hay ventas en el periodo seleccionado.</li> }
+    </ol>
+  </p-card>
+</main>

@@ -1,0 +1,67 @@
+<main class="login-page d-flex align-items-center">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5 col-lg-4">
+        <form (ngSubmit)="registro ? crearCuenta() : entrar()">
+          <p-card styleClass="border-0 shadow-lg p-4">
+          <div class="text-center mb-4 login-heading">
+            <i class="bi bi-cup-hot fs-1"></i>
+            <h1 class="h3 mt-2">Coffee Station</h1>
+            <p class="text-secondary small">{{ registro ? 'Crea tu cuenta' : 'Accede a tu cuenta' }}</p>
+          </div>
+          @if (error()) { <p-message severity="error" styleClass="w-100 mb-3">{{ error() }}</p-message> }
+          @if (registro) {
+            <div class="mb-3">
+              <label class="form-label" for="nombre">Nombre</label>
+              <input pInputText id="nombre" name="nombre" type="text" class="w-100" [(ngModel)]="registroDatos.nombre" required>
+            </div>
+          }
+          @if (registro) {
+            <div class="mb-3">
+              <label class="form-label" for="dni">DNI (opcional, para descuento FitZone)</label>
+              <input pInputText id="dni" name="dni" type="text" class="w-100 text-uppercase"
+                     [(ngModel)]="registroDatos.dni" maxlength="9" pattern="[0-9A-Za-z]{8,9}"
+                     autocomplete="off" aria-describedby="dniHelp">
+              <div id="dniHelp" class="form-text">Tu DNI se enviará a FitZone al confirmar pedidos con descuento de socio.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="email">Correo electrónico</label>
+              <input pInputText id="email" name="email" type="email" class="w-100" [(ngModel)]="registroDatos.email" [ngModelOptions]="{standalone: true}" required>
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="password">Contraseña</label>
+              <p-password inputId="password" name="password" [(ngModel)]="registroDatos.password"
+                          [ngModelOptions]="{standalone: true}" [feedback]="false" [toggleMask]="true"
+                          inputStyleClass="w-100" styleClass="w-100" required [minlength]="8" />
+            </div>
+          } @else {
+            <div class="mb-3">
+              <label class="form-label" for="email">Correo electrónico</label>
+              <input pInputText id="email" name="email" type="email" class="w-100" [(ngModel)]="datos.email" [ngModelOptions]="{standalone: true}" required>
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="password">Contraseña</label>
+              <p-password inputId="password" name="password" [(ngModel)]="datos.password"
+                          [ngModelOptions]="{standalone: true}" [feedback]="false" [toggleMask]="true"
+                          inputStyleClass="w-100" styleClass="w-100" required />
+            </div>
+          }
+          <button pButton class="rounded-pill w-100" severity="danger" [disabled]="cargando()" type="submit">
+            @if (cargando()) { <p-progress-spinner ariaLabel="Cargando" [style]="{ width: '1rem', height: '1rem' }" class="me-2" /> }
+            {{ registro ? 'Crear cuenta' : 'Acceder' }}
+          </button>
+          @if (registro) {
+            <button pButton type="button" text class="account-switch mt-3" (click)="irALogin()">
+              ¿Ya tienes una cuenta? <strong>Inicia sesión</strong>
+            </button>
+          } @else {
+            <button pButton type="button" text class="account-switch mt-3" (click)="irARegistro()">
+              ¿No tienes cuenta? <strong>Crear una cuenta</strong>
+            </button>
+          }
+          </p-card>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
