@@ -1,0 +1,60 @@
+<app-navegacion />
+<main class="container py-5 mt-5 product-edit-page">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <p class="eyebrow mb-1">SOLO ADMINISTRACIÓN</p>
+      <h1 class="mb-1">Modificar producto</h1>
+      @if (productoNombre()) { <p class="text-secondary mb-0">{{ productoNombre() }} · ID {{ productoId }}</p> }
+    </div>
+    <button pButton outlined severity="secondary" type="button" (click)="volver()">
+      <i class="bi bi-arrow-left me-2"></i>Volver a administración
+    </button>
+  </div>
+
+  @if (error()) { <p-message severity="error" styleClass="w-100 mb-3" role="alert">{{ error() }}</p-message> }
+  @if (exito()) { <p-message severity="success" styleClass="w-100 mb-3" role="status">{{ exito() }}</p-message> }
+
+  @if (cargando()) {
+    <div class="text-center py-5" role="status"><p-progress-spinner ariaLabel="Cargando producto" /></div>
+  } @else if (productoNombre()) {
+    <p-card styleClass="border-0 shadow-sm p-3 p-lg-4">
+      <form class="row g-3" (ngSubmit)="guardar()">
+        <div class="col-md-6">
+          <label class="form-label" for="editProductName">Nombre</label>
+          <input pInputText id="editProductName" name="nombre" class="w-100" [(ngModel)]="producto.nombre" required maxlength="120">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="editProductPrice">Precio</label>
+          <p-inputnumber inputId="editProductPrice" name="precio" [(ngModel)]="producto.precio"
+                         [min]="0" [minFractionDigits]="2" [maxFractionDigits]="2"
+                         styleClass="w-100" inputStyleClass="w-100" required />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="editProductCategory">Categoría</label>
+          <p-select inputId="editProductCategory" name="categoria" [options]="categorias()"
+                    optionLabel="categoria" optionValue="id" [(ngModel)]="producto.categoriaId"
+                    placeholder="Selecciona categoría" styleClass="w-100" required />
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="editProductDescription">Descripción</label>
+          <textarea pInputText id="editProductDescription" name="descripcion" class="w-100"
+                    rows="4" [(ngModel)]="producto.descripcion" maxlength="1000"></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="editProductAllergens">Alérgenos</label>
+          <p-multiselect inputId="editProductAllergens" name="alergenos" [options]="alergenos()"
+                         optionLabel="nombre" optionValue="id" [(ngModel)]="producto.alergenosIds"
+                         placeholder="Selecciona alérgenos" display="chip" [filter]="true" styleClass="w-100" />
+          @if (alergenosCargando()) { <small class="text-secondary">Cargando alérgenos...</small> }
+        </div>
+        <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+          <button pButton severity="danger" type="submit" [disabled]="guardando() || !alergenosListos()">
+            @if (guardando()) { <p-progress-spinner ariaLabel="Guardando cambios" [style]="{ width: '1rem', height: '1rem' }" class="me-2" /> }
+            Guardar cambios
+          </button>
+          <a pButton outlined severity="secondary" routerLink="/carta">Volver a la carta</a>
+        </div>
+      </form>
+    </p-card>
+  }
+</main>
