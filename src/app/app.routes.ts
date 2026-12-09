@@ -1,24 +1,17 @@
 import { Routes } from '@angular/router';
-import { Carta } from './pages/carta/carta';
-import { Login } from './pages/login/login';
-import { MisPedidos } from './pages/mis-pedidos/mis-pedidos';
-import { Carrito } from './pages/carrito/carrito';
-import { DetalleProducto } from './pages/detalle-producto/detalle-producto';
-import { Barra } from './pages/barra/barra';
-import { Administracion } from './pages/administracion/administracion';
-import { Seguimiento } from './pages/seguimiento/seguimiento';
 import { rolGuard } from './guards/rol.guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'carta', pathMatch: 'full' },
-  { path: 'carta', component: Carta },
-  { path: 'login', component: Login },
-  { path: 'registro', component: Login },
-  { path: 'carrito', component: Carrito },
-  { path: 'producto/:id', component: DetalleProducto },
-  { path: 'pedidos', component: MisPedidos, canActivate: [rolGuard], data: { roles: ['CLIENTE'] } },
-  { path: 'seguimiento', component: Seguimiento, canActivate: [rolGuard], data: { roles: ['CLIENTE'] } },
-  { path: 'barra', component: Barra, canActivate: [rolGuard], data: { roles: ['BARISTA', 'ADMIN'] } },
-  { path: 'administracion', component: Administracion, canActivate: [rolGuard], data: { roles: ['ADMIN'] } },
-  { path: '**', redirectTo: 'carta' }
+  { path: '', loadComponent: () => import('./pages/home/home').then(module => module.Home) },
+  { path: 'carta', loadComponent: () => import('./pages/carta/carta').then(module => module.Carta) },
+  { path: 'login', loadComponent: () => import('./pages/login/login').then(module => module.Login) },
+  { path: 'registro', loadComponent: () => import('./pages/login/login').then(module => module.Login) },
+  { path: 'carrito', loadComponent: () => import('./pages/carrito/carrito').then(module => module.Carrito) },
+  { path: 'producto/:id', loadComponent: () => import('./pages/detalle-producto/detalle-producto').then(module => module.DetalleProducto) },
+  { path: 'pedidos', loadComponent: () => import('./pages/mis-pedidos/mis-pedidos').then(module => module.MisPedidos), canActivate: [rolGuard], data: { roles: ['CLIENTE'] } },
+  { path: 'seguimiento', loadComponent: () => import('./pages/seguimiento/seguimiento').then(module => module.Seguimiento), canActivate: [rolGuard], data: { roles: ['CLIENTE'] } },
+  { path: 'barra', loadComponent: () => import('./pages/barra/barra').then(module => module.Barra), canActivate: [rolGuard], data: { roles: ['BARISTA', 'ADMIN'] } },
+  { path: 'administracion/pedidos', loadComponent: () => import('./pages/gestion-pedidos/gestion-pedidos').then(module => module.GestionPedidos), canActivate: [rolGuard], data: { roles: ['ADMIN'] } },
+  { path: 'administracion', loadComponent: () => import('./pages/administracion/administracion').then(module => module.Administracion), canActivate: [rolGuard], data: { roles: ['ADMIN'] } },
+  { path: '**', redirectTo: '' }
 ];

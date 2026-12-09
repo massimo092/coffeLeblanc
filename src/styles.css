@@ -29,3 +29,25 @@ body {
 }
 
 button, input { font: inherit; }
+
+.p-component { font-family: inherit; }
+.p-button { transition: transform .16s ease, box-shadow .16s ease; }
+.p-button:not(:disabled):hover { transform: translateY(-1px); }
+.p-inputtext, .p-select, .p-inputnumber, .p-inputnumber-input { width: 100%; }
+.p-card { border-radius: .5rem; }
+.product-card .p-card-body, .product-card .p-card-content,
+.cart-line .p-card-body, .cart-line .p-card-content,
+.summary-card .p-card-body, .summary-card .p-card-content,
+.tracking-card .p-card-body, .tracking-card .p-card-content { padding: 0; }
+.confirmation .p-card-body, .confirmation .p-card-content { padding: 1.5rem; }
+.login-page .p-card {
+  border: 3px solid var(--leblanc-red);
+  border-radius: 2px;
+  background: var(--leblanc-white);
+  transform: rotate(-.35deg);
+  clip-path: polygon(2% 0,100% 3%,97% 96%,0 100%);
+}
+.login-page .p-inputtext { border-radius: 0; }
+.login-page .p-button { font-weight: 800; clip-path: polygon(3% 0,100% 12%,96% 92%,0 100%); }
+.search-box .p-inputtext { width: auto; min-width: 0; flex: 1; }
+.cart-page .coupon-code-input { width: auto; min-width: 0; flex: 1; }
